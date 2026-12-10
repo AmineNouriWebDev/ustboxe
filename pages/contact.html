@@ -32,6 +32,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="../assets/css/main.css" />
+
+  <!-- Cloudflare Turnstile Anti-Bot -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <style>
     .contact-quick-btns {
       display: flex;
@@ -288,6 +291,17 @@
             <input type="hidden" name="_subject" value="Nouveau message UST BOXE" />
             <input type="hidden" name="_next" value="merci.html" />
 
+            <!-- Cloudflare Turnstile Anti-Bot -->
+            <div class="form-group" style="margin-bottom:20px;">
+              <div
+                id="cf-turnstile-widget"
+                class="cf-turnstile"
+                data-sitekey="0x4AAAAAAGpLsxkingos2W78"
+                data-theme="dark"
+                data-language="fr"
+              ></div>
+            </div>
+
             <button type="submit" class="btn btn-rouge" style="width:100%; justify-content:center; padding:18px;" id="contact-submit-btn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
               Envoyer le message
@@ -356,6 +370,12 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        const gotchaInput = form.querySelector('input[name="_gotcha"]');
+        const gotchaValue = gotchaInput ? gotchaInput.value.trim() : '';
+        if (gotchaValue !== '') {
+          return;
+        }
+
         const nomInput = document.getElementById('contact-nom');
         const emailInput = document.getElementById('contact-email');
         const telInput = document.getElementById('contact-tel');
@@ -372,6 +392,16 @@
 
         if (!nom || !email || !message) {
           alert('Merci de remplir les champs obligatoires (Nom, Email, Message).');
+          return;
+        }
+
+        const turnstileInput = form.querySelector('input[name="cf-turnstile-response"]');
+        const turnstileToken = turnstileInput
+          ? turnstileInput.value.trim()
+          : (window.turnstile ? window.turnstile.getResponse() : '');
+
+        if (!turnstileToken) {
+          alert('Merci de patienter ou de valider la vérification anti-robot avant d\'envoyer le message.');
           return;
         }
 
@@ -405,7 +435,9 @@
           discipline: discipline,
           sujet: `Demande de contact - ${discipline}`,
           message: message,
-          source: 'Site Web UST BOXE Talence (ustboxe.com)'
+          source: 'Site Web UST BOXE Talence (ustboxe.com)',
+          _gotcha: gotchaValue,
+          'cf-turnstile-response': turnstileToken
         };
 
         const WEBHOOK_URL = 'https://n8n.deposark.com/webhook/13fa07ab-bc43-4474-bad8-d229d280d611';
@@ -422,11 +454,18 @@
 
           if (response.ok) {
             window.location.href = 'merci.html';
+          } else if (response.status === 403) {
+            if (window.turnstile) window.turnstile.reset();
+            alert('La vérification anti-robot a échoué ou expiré. Merci de réessayer.');
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.innerHTML = originalBtnHtml;
           } else {
             throw new Error(`Statut HTTP: ${response.status}`);
           }
         } catch (error) {
           console.error('Erreur envoi webhook n8n:', error);
+          if (window.turnstile) window.turnstile.reset();
           const confirmMailto = confirm(
             "Le formulaire n'a pas pu joindre le serveur n8n (vérifiez que le workflow est activé dans n8n).\n\nSouhaitez-vous basculer sur l'envoi par email direct ?"
           );

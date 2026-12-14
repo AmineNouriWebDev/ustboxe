@@ -3,7 +3,7 @@
  * PWA support & offline caching for ustboxe.com
  */
 
-const CACHE_NAME = 'ustboxe-cache-v2026-11-events';
+const CACHE_NAME = 'ustboxe-cache-v2026-12-rochelle';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,8 @@ const PRECACHE_ASSETS = [
   './pages/recrutement.html',
   './pages/merci.html',
   './assets/img/affiche-demi-finales-aquitaine-bordeaux-2026.jpg',
-  './assets/img/affiche-finales-regionales-la-rochelle-2026.jpg'
+  './assets/img/affiche-finales-regionales-la-rochelle-2026.jpg',
+  './assets/img/championnats-nouvelle-aquitaine-la-rochelle-2026.jpg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -3,7 +3,7 @@
  * PWA support & offline caching for ustboxe.com
  */
 
-const CACHE_NAME = 'ustboxe-cache-v2026-12-rochelle-v2';
+const CACHE_NAME = 'ustboxe-cache-v2026-12-rochelle-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
